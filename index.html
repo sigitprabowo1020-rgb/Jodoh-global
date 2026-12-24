@@ -1,87 +1,209 @@
 <!DOCTYPE html>
+
 <html lang="id">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>JODOH GLOBAL - The World of Hidden Connections</title>
-<style>
-body {
-  margin: 0;
-  background: #101827;
-  color: white;
-  font-family: Arial, sans-serif;
-  text-align: center;
-}
-header {
-  padding: 25px;
-  background: #17243a;
-}
-h1 { color: #62dfc4; }
-main { padding: 30px 15px; }
-.card {
-  max-width: 500px;
-  margin: 20px auto;
-  padding: 25px;
-  background: #1c2b43;
-  border-radius: 18px;
-}
-button {
-  padding: 14px 22px;
-  border: 0;
-  border-radius: 12px;
-  background: #62dfc4;
-  font-weight: bold;
-}
-p { line-height: 1.7; color: #d5dfed; }
-</style>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style> * { box-sizing: border-box; }  body {   margin: 0;   background: #101827;   color: white;   font-family: Arial, sans-serif;   text-align: center; }  header {   padding: 25px 15px;   background: #17243a; }  h1 { color: #62dfc4; }  main { padding: 25px 15px; }  .card {   max-width: 500px;   margin: 20px auto;   padding: 25px;   background: #1c2b43;   border-radius: 18px; }  input {   display: block;   width: 100%;   padding: 14px;   margin: 12px 0;   border: 1px solid #52627a;   border-radius: 10px;   background: #101827;   color: white;   font-size: 16px; }  button {   padding: 14px 22px;   margin: 6px;   border: 0;   border-radius: 12px;   background: #62dfc4;   color: #101827;   font-weight: bold; }  .secondary {   background: #52627a;   color: white; }  p {   line-height: 1.7;   color: #d5dfed; }  .check {   display: flex;   align-items: center;   gap: 10px;   text-align: left;   font-size: 14px;   margin: 15px 0; }  .check input { width: auto; }  #status {   overflow-wrap: anywhere;   color: #62dfc4; }  footer {   padding: 20px;   color: #9eacc0; } </style>
+
 </head>
+
 <body>
+
 <header>
-<h1>JODOH GLOBAL</h1>
-<p>THE WORLD OF HIDDEN CONNECTIONS</p>
+  <h1>JODOH GLOBAL</h1>
+  <p>THE WORLD OF HIDDEN CONNECTIONS</p>
 </header>
 
 <main>
+
 <h2>Temukan koneksi dari seluruh dunia</h2>
 <p>Lokal maupun internasional.</p>
 
 <div class="card">
-<h2>🎙️ Perkenalan Suara</h2>
-<button onclick="voice()">Mulai Bicara</button>
-<p id="hasil">Belum dimulai.</p>
+  <h2>🌍 Invisible Match</h2>
+  <p>Kenalan tanpa langsung memperlihatkan identitas. Foto dan identitas hanya dapat dibuka sesuai persetujuan.</p>
+  <p><strong>Privasi dan persetujuan adalah prioritas.</strong></p>
 </div>
 
 <div class="card">
-<h2>🌍 Invisible Match</h2>
-<p>Kenalan tanpa langsung memperlihatkan identitas. Koneksi memerlukan persetujuan kedua pihak.</p>
-<button onclick="alert('Fitur pencocokan akan hadir setelah server diaktifkan.')">Cari Pasangan</button>
+  <h2>👤 Daftar Akun</h2>
+
+  <input id="nama" type="text" placeholder="Nama Anda">
+  <input id="email" type="email" placeholder="Alamat email">
+  <input id="password" type="password" placeholder="Kata sandi minimal 8 karakter">
+
+  <label class="check">
+    <input id="usia" type="checkbox">
+    Saya menyatakan berusia 18 tahun atau lebih.
+  </label>
+
+<button onclick="daftar()">DAFTAR</button>
+
 </div>
 
 <div class="card">
-<h2>🔒 Privasi Pengguna</h2>
-<p>Khusus usia 18 tahun ke atas.</p>
+  <h2>🔐 Login</h2>
+
+  <input id="loginEmail" type="email" placeholder="Alamat email">
+  <input id="loginPassword" type="password" placeholder="Kata sandi">
+
+<button onclick="login()">MASUK</button>
+<button class="secondary" onclick="logout()">KELUAR</button>
+
+  <p id="status">Belum login.</p>
 </div>
+
+<div class="card">
+  <h2>🎙️ Perkenalan Suara</h2>
+  <button onclick="voice()">MULAI BICARA</button>
+  <p id="hasil">Belum dimulai.</p>
+</div>
+
+<div class="card">
+  <h2>❤️ Cari Pasangan</h2>
+  <p>Sistem pencocokan pasangan akan dikembangkan setelah database profil dan persetujuan pengguna disiapkan.</p>
+  <button onclick="alert('Fitur pencocokan sedang dalam pengembangan.')">CARI PASANGAN</button>
+</div>
+
 </main>
 
-<footer>© 2026 JODOH GLOBAL</footer>
+<footer>
+  © 2026 JODOH GLOBAL
+  <p>THE WORLD OF HIDDEN CONNECTIONS</p>
+</footer>
 
 <script>
+const SUPABASE_URL = "https://wxwjwceozpjnqjacqkmx.supabase.co";
+
+const SUPABASE_KEY = "sb_publishable_RjPZK9Gv6BdTbecQ3eBksg_n1F670c5";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+async function daftar() {
+  const nama = document.getElementById("nama").value.trim();
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  const usia = document.getElementById("usia").checked;
+
+  if (!nama || !email || !password) {
+    alert("Mohon isi semua kolom pendaftaran.");
+    return;
+  }
+
+  if (password.length < 8) {
+    alert("Kata sandi minimal 8 karakter.");
+    return;
+  }
+
+  if (!usia) {
+    alert("Pendaftaran hanya untuk pengguna berusia 18 tahun ke atas.");
+    return;
+  }
+
+  try {
+    const { error } = await supabaseClient.auth.signUp({
+      email: email,
+      password: password,
+      options: {
+        data: {
+          nama: nama,
+          usia_18_plus: true
+        }
+      }
+    });
+
+    if (error) throw error;
+
+    alert("Pendaftaran berhasil dikirim. Silakan periksa email jika konfirmasi diaktifkan.");
+
+  } catch (error) {
+    alert("Pendaftaran gagal: " + error.message);
+  }
+}
+
+async function login() {
+  const email = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginPassword").value;
+
+  if (!email || !password) {
+    alert("Masukkan email dan kata sandi.");
+    return;
+  }
+
+  try {
+    const { data, error } = await supabaseClient.auth.signInWithPassword({
+      email: email,
+      password: password
+    });
+
+    if (error) throw error;
+
+    document.getElementById("status").innerText =
+      "Berhasil login: " + data.user.email;
+
+    alert("Login berhasil.");
+
+  } catch (error) {
+    alert("Login gagal: " + error.message);
+  }
+}
+
+async function logout() {
+  try {
+    const { error } = await supabaseClient.auth.signOut();
+
+    if (error) throw error;
+
+    document.getElementById("status").innerText = "Anda sudah keluar.";
+    alert("Anda berhasil logout.");
+
+  } catch (error) {
+    alert("Logout gagal: " + error.message);
+  }
+}
+
+supabaseClient.auth.onAuthStateChange((event, session) => {
+  if (session && session.user) {
+    document.getElementById("status").innerText =
+      "Login sebagai: " + session.user.email;
+  }
+});
+
 function voice() {
- const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
- if (!SR) {
-   document.getElementById('hasil').innerText = 'Browser tidak mendukung suara.';
-   return;
- }
- let r = new SR();
- r.lang = 'id-ID';
- r.onresult = e => {
-   document.getElementById('hasil').innerText = e.results[0][0].transcript;
- };
- r.onerror = () => {
-   document.getElementById('hasil').innerText = 'Periksa izin mikrofon.';
- };
- r.start();
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if (!SR) {
+    document.getElementById("hasil").innerText =
+      "Browser tidak mendukung fitur suara.";
+    return;
+  }
+
+  const r = new SR();
+  r.lang = "id-ID";
+
+  r.onresult = function(event) {
+    document.getElementById("hasil").innerText =
+      event.results[0][0].transcript;
+  };
+
+  r.onerror = function() {
+    document.getElementById("hasil").innerText =
+      "Periksa izin mikrofon.";
+  };
+
+  r.start();
+
+  document.getElementById("hasil").innerText = "Mendengarkan...";
 }
 </script>
+
 </body>
 </html>
